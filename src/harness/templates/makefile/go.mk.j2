@@ -1,0 +1,39 @@
+# Harness-generated Makefile targets for Go project
+
+.PHONY: help install build test lint run clean agent-verify agent-check agent-context
+
+help: ## List all targets with descriptions
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+
+install: ## Install dependencies
+	go mod download
+	go mod tidy
+
+build: ## Build the project
+	go build -v ./...
+
+test: ## Run full test suite
+	go test -v -race ./...
+
+lint: ## Run linters + formatters
+	gofmt -w .
+	go vet ./...
+
+run: ## Start the application
+	go run .
+
+clean: ## Remove build artifacts
+	go clean
+	rm -f {{ project_name }}
+
+agent-verify: lint test ## FAST: lint + test (primary agent feedback loop)
+
+agent-check: build lint test ## FULL: build + lint + test (pre-handoff check)
+
+agent-context: ## Print structured project summary for handoffs
+	@echo "=== Project: {{ project_name }} ==="
+	@echo "Language: Go | Framework: {{ framework }}"
+	@echo "=== Recent Changes ==="
+	@git log --oneline -10 2>/dev/null || echo "Not a git repo"
+	@echo "=== Test Status ==="
+	@go test ./... -count=1 2>&1 | tail -5

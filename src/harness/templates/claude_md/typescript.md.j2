@@ -1,0 +1,83 @@
+# {{ project.name }}
+
+## Project Overview
+
+{{ project.name }} is a {{ project.project_type.value }} TypeScript project{% if project.stack.framework.value != 'none' %} using {{ project.stack.framework.value }}{% endif %}.
+
+## Tech Stack & Architecture
+
+- **Language**: TypeScript
+- **Framework**: {{ project.stack.framework.value }}
+- **Package Manager**: {{ project.stack.package_manager.value }}
+- **Test Framework**: {{ project.stack.test_framework.value }}
+
+## Feature List
+
+<!-- List what this project does and doesn't do -->
+- [ ] TODO: Fill in feature list
+
+## Directory Structure
+
+```
+{{ project.name }}/
+├── package.json
+├── tsconfig.json
+{% if project.stack.has_makefile %}├── Makefile
+{% endif %}{% for ep in project.entry_points[:3] %}├── {{ ep.relative_to(project.path) }}
+{% endfor %}└── ...
+```
+
+## Key Commands
+
+```bash
+{% if pkg_manager == 'pnpm' %}pnpm install        # Install dependencies
+pnpm build          # Build
+pnpm test           # Run tests
+{% elif pkg_manager == 'yarn' %}yarn install        # Install dependencies
+yarn build          # Build
+yarn test           # Run tests
+{% else %}npm install         # Install dependencies
+npm run build       # Build
+npm test            # Run tests
+{% endif %}make agent-verify   # Fast: lint + test (agent feedback loop)
+make agent-check    # Full: build + lint + test
+```
+
+## Critical Files
+
+- `package.json` — dependencies and scripts
+{% for ep in project.entry_points[:5] %}- `{{ ep.relative_to(project.path) }}`
+{% endfor %}
+
+## Reference Exemplars
+
+- TODO: Add exemplar patterns from this codebase
+
+## Testing Approach
+
+{% if project.stack.test_framework.value != 'none' %}Tests use **{{ project.stack.test_framework.value }}**.
+
+{% if project.test_files %}Example test files:
+{% for tf in project.test_files[:3] %}- `{{ tf.relative_to(project.path) }}`
+{% endfor %}{% endif %}{% else %}No test framework detected. Run `harness generate tests .` to scaffold tests.{% endif %}
+
+## Common Patterns & Gotchas
+
+- TODO: Document key patterns
+
+## Agent Workflow Tips
+
+1. Run `make agent-verify` after every change
+2. Read `CLAUDE.md` + entry points before starting any task
+3. Check `.harness/spec.md` for task specifications
+4. Write `.harness/handoff.md` before ending a session
+
+## Context Budget Guidance
+
+**Read first** (highest signal):
+1. This file (CLAUDE.md)
+2. `package.json` — scripts and dependencies
+3. Entry points: {% for ep in project.entry_points[:3] %}`{{ ep.relative_to(project.path) }}`{% if not loop.last %}, {% endif %}{% endfor %}
+
+**Skip** (low signal for most tasks):
+- `node_modules/`, `dist/`, `.next/`, lock files

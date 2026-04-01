@@ -1,0 +1,43 @@
+# Harness-generated Makefile targets for TypeScript project
+
+.PHONY: help install build test lint run clean agent-verify agent-check agent-context
+
+help: ## List all targets with descriptions
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+
+install: ## Install dependencies
+{% if pkg_manager == 'pnpm' %}	pnpm install
+{% elif pkg_manager == 'yarn' %}	yarn install
+{% else %}	npm install
+{% endif %}
+build: ## Build the project
+{% if pkg_manager == 'pnpm' %}	pnpm build
+{% elif pkg_manager == 'yarn' %}	yarn build
+{% else %}	npm run build
+{% endif %}
+test: ## Run full test suite
+{% if pkg_manager == 'pnpm' %}	pnpm test
+{% elif pkg_manager == 'yarn' %}	yarn test
+{% else %}	npm test
+{% endif %}
+lint: ## Run linters + formatters
+{% if pkg_manager == 'pnpm' %}	pnpm lint
+{% elif pkg_manager == 'yarn' %}	yarn lint
+{% else %}	npm run lint
+{% endif %}
+run: ## Start the application
+{% if framework == 'nextjs' %}{% if pkg_manager == 'pnpm' %}	pnpm dev{% elif pkg_manager == 'yarn' %}	yarn dev{% else %}	npm run dev{% endif %}
+{% else %}{% if pkg_manager == 'pnpm' %}	pnpm start{% elif pkg_manager == 'yarn' %}	yarn start{% else %}	npm start{% endif %}
+{% endif %}
+clean: ## Remove build artifacts
+	rm -rf dist/ build/ .next/ node_modules/.cache
+
+agent-verify: lint test ## FAST: lint + test (primary agent feedback loop)
+
+agent-check: build lint test ## FULL: build + lint + test (pre-handoff check)
+
+agent-context: ## Print structured project summary for handoffs
+	@echo "=== Project: {{ project_name }} ==="
+	@echo "Language: TypeScript | Framework: {{ framework }} | Package Manager: {{ pkg_manager }}"
+	@echo "=== Recent Changes ==="
+	@git log --oneline -10 2>/dev/null || echo "Not a git repo"

@@ -1,0 +1,80 @@
+# {{ project.name }}
+
+## Project Overview
+
+{{ project.name }} is a {{ project.project_type.value }} Go project{% if project.stack.framework.value != 'none' %} using {{ project.stack.framework.value }}{% endif %}.
+
+## Tech Stack & Architecture
+
+- **Language**: Go
+- **Framework**: {{ project.stack.framework.value }}
+- **Package Manager**: Go modules
+- **Test Framework**: go test
+
+## Feature List
+
+<!-- List what this project does and doesn't do -->
+- [ ] TODO: Fill in feature list
+
+## Directory Structure
+
+```
+{{ project.name }}/
+├── go.mod
+├── go.sum
+{% if project.stack.has_makefile %}├── Makefile
+{% endif %}{% for ep in project.entry_points[:3] %}├── {{ ep.relative_to(project.path) }}
+{% endfor %}└── ...
+```
+
+## Key Commands
+
+```bash
+go mod download     # Install dependencies
+go build ./...      # Build
+go test ./...       # Run tests
+make agent-verify   # Fast: lint + test (agent feedback loop)
+make agent-check    # Full: build + lint + test
+```
+
+## Critical Files
+
+- `go.mod` — module definition and dependencies
+{% for ep in project.entry_points[:5] %}- `{{ ep.relative_to(project.path) }}`
+{% endfor %}
+
+## Reference Exemplars
+
+- TODO: Add exemplar patterns from this codebase
+
+## Testing Approach
+
+Tests use **go test**. Run with:
+```bash
+go test -v -race ./...
+```
+
+{% if project.test_files %}Example test files:
+{% for tf in project.test_files[:3] %}- `{{ tf.relative_to(project.path) }}`
+{% endfor %}{% endif %}
+
+## Common Patterns & Gotchas
+
+- TODO: Document key patterns
+
+## Agent Workflow Tips
+
+1. Run `make agent-verify` after every change
+2. Read `CLAUDE.md` + entry points before starting any task
+3. Check `.harness/spec.md` for task specifications
+4. Write `.harness/handoff.md` before ending a session
+
+## Context Budget Guidance
+
+**Read first** (highest signal):
+1. This file (CLAUDE.md)
+2. `go.mod` — understand module structure
+3. Entry points: {% for ep in project.entry_points[:3] %}`{{ ep.relative_to(project.path) }}`{% if not loop.last %}, {% endif %}{% endfor %}
+
+**Skip** (low signal for most tasks):
+- `vendor/`, binary artifacts, `go.sum`
