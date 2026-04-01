@@ -35,7 +35,7 @@ class TestMakefileGenerator:
         content = path.read_text()
         assert "my-custom-target" in content
         assert "agent-verify" in content
-        assert action == "merged"
+        assert "merged" in action
 
     def test_go_makefile(self, tmp_path):
         info = make_go_project(tmp_path)

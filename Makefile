@@ -16,6 +16,9 @@ lint: ## Run linters + formatters
 	uv run ruff check . --fix
 	uv run ruff format .
 
+run: ## Start the application
+	uv run python -m harness
+
 clean: ## Remove build artifacts
 	rm -rf dist/ build/ *.egg-info .pytest_cache __pycache__ .ruff_cache
 
